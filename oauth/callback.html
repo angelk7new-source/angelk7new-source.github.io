@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesla 授权回调</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; padding: 40px 20px; background: #f7f7f7; color: #171a20; }
+  .card { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 32px 28px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  p { font-size: 16px; line-height: 1.6; }
+  .codebox { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; word-break: break-all; background: #f0f0f0; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; user-select: all; }
+  button { font-size: 16px; padding: 10px 22px; border: none; border-radius: 8px; background: #171a20; color: #fff; cursor: pointer; }
+  button:active { opacity: .7; }
+  .tip { color: #555; }
+  .err { color: #b00020; }
+  #copied { color: #1a7f37; margin-left: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code');
+  var error = params.get('error');
+  var errorDescription = params.get('error_description');
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+
+  if (error) {
+    app.appendChild(el('h1', '授权失败', 'err'));
+    app.appendChild(el('p', '错误：' + error));
+    if (errorDescription) app.appendChild(el('p', '说明：' + errorDescription));
+    app.appendChild(el('p', '请把这个页面截图发给蛋总。', 'tip'));
+    return;
+  }
+
+  if (code) {
+    app.appendChild(el('h1', '授权成功'));
+    app.appendChild(el('p', '你的授权码是：'));
+    var box = el('div', code, 'codebox');
+    box.id = 'codebox';
+    app.appendChild(box);
+    var btn = el('button', '复制授权码');
+    var copied = el('span', '', null);
+    copied.id = 'copied';
+    btn.addEventListener('click', function () {
+      function done() { copied.textContent = '已复制'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function () {
+          var r = document.createRange();
+          r.selectNodeContents(box);
+          var s = window.getSelection();
+          s.removeAllRanges();
+          s.addRange(r);
+        });
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+      }
+    });
+    var row = el('p', null);
+    row.appendChild(btn);
+    row.appendChild(copied);
+    app.appendChild(row);
+    app.appendChild(el('p', '把这串授权码发给蛋总即可，不要发给任何其他人。授权码几分钟内有效。', 'tip'));
+    return;
+  }
+
+  app.appendChild(el('h1', 'Tesla 授权回调页'));
+  app.appendChild(el('p', '这是 Tesla 授权回调页，直接打开没有内容，请从授权链接进入。'));
+})();
+</script>
+</body>
+</html>
